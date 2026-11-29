@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en-us">
+	<head>
+		<meta charset="utf-8" />
+		<title>Site Plan</title>
+		<link type="text/css" rel="stylesheet" href="site-plan.css" />
+	</head>
+
+	<body>
+		<header>
+			<h1>[Video Game App] Project Plan</h1>
+			<h2>Ryan Matthews</h2>
+			<h2>WDD 131</h2>
+			<!-- In the header above, add the name or your site, your name and class number. For example if you are in section 3 you would put WDD 131.03 -->
+		</header>
+		<main>
+			
+			<hr />
+			<h2>Overview</h2>
+			<h3>Purpose</h3>
+			<p>[The purpose of this site is to create an app where people are 
+                able to organize their video games and put them into categories.]</p>
+			<!-- change this -->
+
+			<h3>Audience</h3>
+			<p>[My audience is people who enjoy video games and play them on 
+                a regular basis.]</p>
+			<!-- change this -->
+
+			<h3>Dynamic elements</h3>
+			<p><div[I am going to have different arrays that are split up into different categories such as game title,genre, and so on.]=></p>
+			<!-- change this -->
+
+			<hr />
+			<h2>Branding</h2>
+			<h3>Website Logo</h3>
+			<!-- Replace this with some sort of logo for your site.  A logo can be as simple as the name of your site in a nice font :) -->
+			<img src="#" alt="Video Game Website Logo.jpeg" />
+			<hr />
+			<h2>Style Guide</h2>
+
+			<h3>Color Palette</h3>
+			<!--  The colors you choose for a website are one of the most important decisions you will make. Follow the instructions on the activity in iLearn then return and replace the color codes below with the hex color codes (the 6 digit numbers that show at the bottom of each color) for the colors you have chosen below.  You should have at least 2 colors but do not have to fill in all 4 if you do not need them.  -->
+
+			<!-- Copy and paste the URL to your finished palette below Make sure to paste it into both spots -->
+			Palette URL:
+			<a
+				href="https://coolors.co/396e94-e7c24f-a43312-381d2a-aabd8c"
+				target="_blank"
+				>https://coolors.co/396e94-e7c24f-a43312-381d2a-aabd8c</a
+			>
+
+			<table class="colors">
+				<tbody>
+					<tr>
+						<th>Light Blue</th>
+						<th>Dark Blue</th>
+						<th>Black</th>
+						<th>Gray</th>
+					</tr>
+					<!-- Replace the numbers in the boxes below with your hex color codes. Then switch to the site-plan.css file and change your colors there as well. -->
+					<tr>
+						<td class="primary">[#396E94]</td>
+						<td class="secondary">[#E7C24F]</td>
+						<td class="accent1">[#A43312]</td>
+						<td class="accent2"></td>
+					</tr>
+				</tbody>
+			</table>
+
+			
+
+			<h3>Pseudocode for your project</h3>
+
+			<p>
+				// ==============================================================================
+// APPLICATION: PixelPulse Video Game Web App
+// DESCRIPTION: Pseudocode for Game Catalog, Filtering, and State Management
+// ==============================================================================
+
+// --- GLOBAL APPLICATION STATE ---
+// This structure holds the live data and user preferences.
+GlobalState {
+    gameCatalog: [Game],           // Array of all available Game objects
+    filteredGames: [Game],         // Array of Game objects matching current filters
+    currentView: String,           // e.g., "dashboard", "catalog", "backlog"
+    userPreferences: {
+        activeFilters: {           // Selected criteria
+            genres: [],
+            platforms: [],
+            completionStatus: Any  // e.g., "All", "Completed", "Playing"
+        },
+        activeSort: String,         // e.g., "title_asc", "rating_desc"
+        theme: String               // e.g., "dark", "light"
+    },
+    backlogList: [GameID],          // User-selected IDs for their backlog
+    displaySettings: {
+        itemsPerPage: Integer,
+        currentPage: Integer
+    }
+}
+
+// Game Object Structure (used in gameCatalog and filteredGames)
+Game {
+    id: UniqueID,
+    title: String,
+    coverImageUrl: String,
+    releaseYear: Integer,
+    platforms: [String],
+    genres: [String],
+    rating: Float (1-10),
+    hoursPlayed: Integer,
+    isCompleted: Boolean,
+    description: String
+}
+
+// ==============================================================================
+// MODULE 1: INITIALIZATION AND DATA FETCHING
+// ==============================================================================
+
+// Function: InitializeApp
+// Purpose: Run on page load to set up the app state and UI.
+Function InitializeApp() {
+    // 1. Load GlobalState from localStorage (if available)
+    LoadedState = ClientStorage.load("pixelpulse_user_preferences")
+
+    If LoadedState exists:
+        GlobalState.userPreferences = LoadedState.userPreferences
+        GlobalState.backlogList = LoadedState.backlogList
+    Else:
+        InitializeDefaultState() // Use default values if no storage found
+    End If
+
+    // 2. Fetch Game Data (Async operation)
+    // This could be a local JSON file or an external API
+    try {
+        AllGamesData = AsyncFetch("api/games.json")
+        GlobalState.gameCatalog = AllGamesData // Populate the master list
+    } catch (error) {
+        RenderErrorMessage("Failed to load game catalog.")
+        GlobalState.gameCatalog = [] // Set empty catalog on failure
+        return // Exit initialization
+    }
+
+    // 3. Sync UI Elements
+    // Set filter dropdowns/checkboxes and sort buttons to match GlobalState
+    InitializeFilterControls(GlobalState.userPreferences.activeFilters)
+    InitializeSortControls(GlobalState.userPreferences.activeSort)
+
+    // 4. Perform Initial Render
+    // Run the complete filtering/sorting pipeline to show the initial view
+    ProcessAndRenderView()
+}
+
+// ==============================================================================
+// MODULE 2: CORE INTERACTION PIPELINE
+// ==============================================================================
+
+// Function: ProcessAndRenderView
+// Purpose: The master function that drives the UI whenever data changes.
+// Call this after any filter, sort, or search event.
+Function ProcessAndRenderView() {
+    // Step 1: Apply all active filters sequentially
+    GlobalState.filteredGames = FilterGames(
+        GlobalState.gameCatalog,
+        GlobalState.userPreferences.activeFilters
+    )
+
+    // Step 2: Apply the active sort order
+    GlobalState.filteredGames = SortGames(
+        GlobalState.filteredGames,
+        GlobalState.userPreferences.activeSort
+    )
+
+    // Step 3: Render the results to the DOM
+    RenderGameGrid(GlobalState.filteredGames)
+
+    // Step 4: Update Summary Stats (if applicable, e.g., "Displaying X of Y games")
+    RenderDashboardStats(GlobalState)
+
+    // Step 5: Persist user preferences (optional: auto-save after changes)
+    ClientStorage.save("pixelpulse_user_preferences", GlobalState.userPreferences)
+}
+
+// ==============================================================================
+// MODULE 3: FILTERING AND SORTING LOGIC
+// ==============================================================================
+
+// Function: FilterGames
+// Purpose: Takes the master catalog and applies predicates.
+// Returns: A new array of filtered Game objects.
+Function FilterGames(allGames, filters) {
+    // Create a working copy using ES6 spread syntax concept
+    workingList = [...allGames]
+
+    // 1. Apply Genre Filter (Match if game has ANY selected genre)
+    if filters.genres is NOT empty:
+        workingList = workingList.filter(game =>
+            game.genres.some(genre => filters.genres.includes(genre))
+        )
+    End If
+
+    // 2. Apply Platform Filter (Match if game has ANY selected platform)
+    if filters.platforms is NOT empty:
+        workingList = workingList.filter(game =>
+            game.platforms.some(platform => filters.platforms.includes(platform))
+        )
+    End If
+
+    // 3. Apply Completion Status Filter
+    if filters.completionStatus is "Completed":
+        workingList = workingList.filter(game => game.isCompleted == true)
+    Else If filters.completionStatus is "Playing":
+         workingList = workingList.filter(game => game.isCompleted == false)
+    Else If filters.completionStatus is "Backlog":
+         workingList = workingList.filter(game => GlobalState.backlogList.includes(game.id))
+    End If
+
+    // 4. Apply Text Search (Example: Search within Title or Description)
+    if filters.searchTerm is NOT empty:
+        searchTermLower = filters.searchTerm.toLowerCase()
+        workingList = workingList.filter(game =>
+            game.title.toLowerCase().includes(searchTermLower) OR
+            game.description.toLowerCase().includes(searchTermLower)
+        )
+    End If
+
+    Return workingList
+}
+
+// Function: SortGames
+// Purpose: Takes a filtered list and orders it using a comparator.
+// Returns: A new, sorted array of Game objects.
+Function SortGames(gamesToSort, sortKey) {
+    workingList = [...gamesToSort]
+
+    // Use a switch statement or dictionary to define comparator functions
+    switch (sortKey) {
+        case "title_asc": // A-Z
+            workingList.sort((a, b) => a.title.localeCompare(b.title))
+            break
+        case "title_desc": // Z-A
+            workingList.sort((a, b) => b.title.localeCompare(a.title))
+            break
+        case "rating_desc": // High to Low
+            workingList.sort((a, b) => b.rating - a.rating)
+            break
+        case "rating_asc": // Low to High
+            workingList.sort((a, b) => a.rating - b.rating)
+            break
+        case "year_desc": // Newest First
+            workingList.sort((a, b) => b.releaseYear - a.releaseYear)
+            break
+        case "year_asc": // Oldest First
+            workingList.sort((a, b) => a.releaseYear - b.releaseYear)
+            break
+        case "hours_desc": // Most Playtime First
+            workingList.sort((a, b) => b.hoursPlayed - a.hoursPlayed)
+            break
+        default:
+            // Default fallback (e.g., keep original order or sort by ID)
+            break
+    }
+
+    Return workingList
+}
+
+// ==============================================================================
+// MODULE 4: EVENT HANDLING AND UI UPDATE TRIGGERS
+// ==============================================================================
+
+// --- Filter Events ---
+// These event listeners are attached to your filter inputs.
+
+Event OnFilterChange(filterType, newValue) {
+    // Update the specific filter in the GlobalState
+    GlobalState.userPreferences.activeFilters[filterType] = newValue
+
+    // Reset pagination when filters change
+    GlobalState.displaySettings.currentPage = 1
+
+    // Re-render everything
+    ProcessAndRenderView()
+}
+
+Event OnSearchInput(searchInputField) {
+    // Use a debounce function here to delay execution while typing
+    GlobalState.userPreferences.activeFilters.searchTerm = searchInputField.value
+
+    // Reset pagination
+    GlobalState.displaySettings.currentPage = 1
+
+    // Re-render everything
+    ProcessAndRenderView()
+}
+
+// --- Sort Events ---
+// These event listeners are attached to your sorting controls (dropdowns/buttons).
+
+Event OnSortChange(newSortKey) {
+    // Update the active sort in GlobalState
+    GlobalState.userPreferences.activeSort = newSortKey
+
+    // Reset pagination
+    GlobalState.displaySettings.currentPage = 1
+
+    // Re-render everything
+    ProcessAndRenderView()
+}
+
+// --- Backlog/Favorites Events ---
+// Attached to buttons on individual game cards
+
+Event OnToggleBacklog(gameId) {
+    // Check if gameId exists in the backlog array
+    index = GlobalState.backlogList.indexOf(gameId)
+
+    If index > -1: // If found, remove it
+        GlobalState.backlogList.RemoveAtIndex(index)
+    Else: // If not found, add it
+        GlobalState.backlogList.Push(gameId)
+    End If
+
+    // Persist the updated backlog list
+    ClientStorage.save("pixelpulse_user_preferences", GlobalState.userPreferences)
+
+    // Re-render the current view (useful if viewing the "Backlog" list itself)
+    ProcessAndRenderView()
+}
+
+// ==============================================================================
+// MODULE 5: RENDERING FUNCTIONS
+// ==============================================================================
+
+// Function: RenderGameGrid
+// Purpose: Clear the main container and build HTML for each game card.
+Function RenderGameGrid(gamesToRender) {
+    Container = GetElementByID("game-grid-container")
+    Container.innerHTML = "" // Clear existing content
+
+    If gamesToRender is empty:
+        Container.innerHTML = "<p>No games match your current criteria.</p>"
+        Return
+    End If
+
+    // Use map/forEach to generate HTML strings or DOM elements
+    gamesToRender.forEach(game => {
+        // Determine if this game is in the backlog
+        isCurrentlyInBacklog = GlobalState.backlogList.includes(game.id)
+
+        // Build the card HTML dynamically
+        GameCardHTML = GenerateGameCardHTML(game, isCurrentlyInBacklog)
+
+        // Append the HTML to the container
+        Container.insertAdjacentHTML('beforeend', GameCardHTML)
+    })
+
+    // Optional: Initialize lazy loading for images after insertion
+    InitializeLazyLoading()
+}
+
+// Function: GenerateGameCardHTML
+// Purpose: Helper function to format a single Game object into HTML.
+Function GenerateGameCardHTML(game, isInBacklog) {
+    // Handle missing ratings
+    displayRating = (game.rating == null) ? "N/A" : game.rating
+
+    // Determine Backlog Button style based on state
+    backlogButtonClass = isInBacklog ? "btn-backlog-active" : "btn-backlog-inactive"
+    backlogButtonText = isInBacklog ? "Remove from Backlog" : "Add to Backlog"
+
+    // Construct the card structure
+    cardTemplate = `
+        <div class="game-card" data-game-id="${game.id}">
+            <img class="game-cover" src="${game.coverImageUrl}" alt="${game.title} Cover Art">
+            <div class="game-details">
+                <h3 class="game-title">${game.title}</h3>
+                <div class="game-meta">
+                    <span class="game-year">${game.releaseYear}</span>
+                    <span class="game-rating">${displayRating} / 10</span>
+                </div>
+                 <div class="game-tags">
+                    ${game.genres.map(g => `<span class="tag-genre">${g}</span>`).join('')}
+                </div>
+                <button class="btn-action ${backlogButtonClass}"
+                        onclick="OnToggleBacklog('${game.id}')">
+                    ${backlogButtonText}
+                </button>
+            </div>
+        </div>
+    `
+    Return cardTemplate
+}
+
+// Function: RenderDashboardStats
+// Purpose: Update summary text in the UI.
+Function RenderDashboardStats(state) {
+    StatElement = GetElementByID("catalog-summary-stats")
+    totalCount = state.gameCatalog.length
+    filteredCount = state.filteredGames.length
+    StatElement.innerText = `Displaying ${filteredCount} of ${totalCount} games.`
+}
+			</p>
+
+			<h3>Wireframes</h3>
+			<p>
+				+-----------------------------------------------------------------------+
+| [LOGO: PIXELPULSE]        [ All Games | My Backlog (4) | Stats ] [🌙] |
++-----------------------------------------------------------------------+
+|                                                                       |
+|  +-----------------------+  +--------------------------------------+  |
+|  | FILTER & SEARCH       |  | Displaying 12 of 48 games  [Sort v]  |  |
+|  |                       |  +--------------------------------------+  |
+|  | [ Search titles...  ] |                                            |
+|  |                       |  +----------+  +----------+  +----------+  |
+|  | STATUS                |  | [Cover]  |  | [Cover]  |  | [Cover]  |  |
+|  | (o) All               |  |          |  |          |  |          |  |
+|  | ( ) Playing           |  | Title    |  | Title    |  | Title    |  |
+|  | ( ) Completed         |  | 2024 ★9.2|  | 2023 ★8.5|  | 2025 ★9.0|  |
+|  |                       |  | [RPG]    |  | [Action] |  | [Indie]  |  |
+|  | GENRE                 |  | [+Backlg]|  | [✓Saved] |  | [+Backlg]|  |
+|  | [x] RPG               |  +----------+  +----------+  +----------+  |
+|  | [ ] Action            |                                            |
+|  | [ ] Indie             |  +----------+  +----------+  +----------+  |
+|  | [ ] Strategy          |  | [Cover]  |  | [Cover]  |  | [Cover]  |  |
+|  |                       |  |          |  |          |  |          |  |
+|  | PLATFORM              |  | Title    |  | Title    |  | Title    |  |
+|  | [ ] PC                |  | 2022 ★8.8|  | 2024 ★7.9|  | 2021 ★9.4|  |
+|  | [ ] PS5               |  | [Strat]  |  | [RPG]    |  | [Action] |  |
+|  | [ ] Switch            |  | [+Backlg]|  | [+Backlg]|  | [✓Saved] |  |
+|  |                       |  +----------+  +----------+  +----------+  |
+|  | [ Reset Filters ]     |                                            |
+|  +-----------------------+                                            |
++-----------------------------------------------------------------------+
+|  PixelPulse Video Game App | Built with Vanilla JS | [GitHub]         |
++-----------------------------------------------------------------------+
+			</p>
+
+			<h3>Landing page</h3>
+			<p>
+				[Any additional details about home that the wireframe does not make
+				clear]
+			</p>
+			<img src="#" alt="home page wireframe" />
+
+			<h3>[Page 2 if needed]</h3>
+			<p>
+				[Any additional details about page 2 that the wireframe does not make
+				clear]
+			</p>
+			<img src="#" alt="page 2 wireframe" />
+		</main>
+	</body>
+</html>
