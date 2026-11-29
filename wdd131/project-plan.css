@@ -1,0 +1,224 @@
+/* Import Google Fonts for clean typography */
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Open+Sans:wght@400;600&family=Fira+Code:wght@400;500&display=swap');
+
+:root {
+  /* Palette from Coolors URL */
+  --primary-color: #396E94;   /* Steel Blue */
+  --secondary-color: #E7C24F; /* Warm Gold */
+  --accent1-color: #A43312;   /* Rust Red */
+  --accent2-color: #381D2A;   /* Dark Plum */
+  --accent3-color: #AABD8C;   /* Sage Green */
+
+  /* Typography */
+  --heading-font: 'Montserrat', sans-serif;
+  --paragraph-font: 'Open Sans', sans-serif;
+  --code-font: 'Fira Code', 'Courier New', monospace;
+
+  /* Text & Surface Colors */
+  --headline-color-on-white: #396E94;
+  --headline-color-on-color: #FFFFFF;
+  --paragraph-color-on-white: #2B2D42;
+  --paragraph-color-on-color: #FFFFFF;
+  --paragraph-background-color: #396E94;
+  --nav-link-color: #FFFFFF;
+  --nav-background-color: #381D2A;
+  --nav-hover-link-color: #381D2A;
+  --nav-hover-background-color: #E7C24F;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+  font-family: var(--paragraph-font);
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--paragraph-color-on-white);
+  background-color: #F4F6F8;
+  text-align: center;
+}
+
+/* Header Styling */
+header {
+  padding: 2rem 1.5rem;
+  text-align: center;
+  color: var(--headline-color-on-color);
+  background: linear-gradient(135deg, var(--primary-color), var(--accent2-color));
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  margin-bottom: 2rem;
+}
+
+header h1 {
+  color: var(--secondary-color);
+  font-size: 2.25rem;
+  margin: 0 0 0.5rem 0;
+  letter-spacing: 0.5px;
+}
+
+header h2 {
+  color: var(--headline-color-on-color);
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin: 0.25rem 0;
+}
+
+/* Main Content Card */
+main {
+  background-color: #FFFFFF;
+  padding: 2.5rem;
+  border-radius: 10px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--heading-font);
+  color: var(--headline-color-on-white);
+}
+
+h2 {
+  font-size: 1.75rem;
+  margin-top: 2rem;
+  margin-bottom: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+h3 {
+  font-size: 1.25rem;
+  color: var(--accent1-color);
+  margin-top: 1.75rem;
+  margin-bottom: 0.5rem;
+}
+
+p {
+  max-width: 75ch;
+  margin: 0 auto 1.25rem auto;
+  padding: 0 1rem;
+}
+
+hr {
+  height: 3px;
+  margin: 2.5rem auto;
+  background: var(--secondary-color);
+  border: none;
+  width: 80%;
+  border-radius: 2px;
+}
+
+img {
+  display: block;
+  margin: 1.5rem auto;
+  max-width: 100%;
+  border-radius: 8px;
+  border: 2px dashed var(--primary-color);
+  padding: 1rem;
+  background-color: #F9FAFB;
+}
+
+a {
+  color: var(--primary-color);
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 2px solid var(--secondary-color);
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+a:hover {
+  color: var(--accent1-color);
+  background-color: rgba(231, 194, 79, 0.2);
+}
+
+/* Color Palette Table */
+.colors {
+  width: 100%;
+  max-width: 700px;
+  margin: 1.5rem auto 2.5rem auto;
+  border-collapse: collapse;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.colors th {
+  background-color: #2B2D42;
+  color: #FFFFFF;
+  padding: 0.85rem;
+  font-family: var(--heading-font);
+  font-size: 0.95rem;
+}
+
+.colors td {
+  width: 25%;
+  height: 4.5rem;
+  font-family: var(--code-font);
+  font-weight: 600;
+  border: 1px solid #E2E8F0;
+}
+
+.primary {
+  background-color: var(--primary-color);
+  color: #FFFFFF;
+}
+
+.secondary {
+  background-color: var(--secondary-color);
+  color: #1A202C;
+}
+
+.accent1 {
+  background-color: var(--accent1-color);
+  color: #FFFFFF;
+}
+
+.accent2 {
+  background-color: var(--accent2-color);
+  color: #FFFFFF;
+}
+
+/* Formatting for Pseudocode and ASCII Wireframes */
+h3 + p:nth-of-type(n+1) {
+  /* Keeps standard paragraphs centered */
+}
+
+/* Targets the two large <p> blocks containing Pseudocode and Wireframes */
+main > p:nth-of-type(4),
+main > p:nth-of-type(5) {
+  font-family: var(--code-font);
+  font-size: 0.85rem;
+  line-height: 1.45;
+  white-space: pre;
+  text-align: left;
+  background-color: #1E242B;
+  color: #E2E8F0;
+  padding: 1.5rem;
+  border-radius: 8px;
+  border-left: 5px solid var(--secondary-color);
+  overflow-x: auto;
+  max-width: 100%;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+  body {
+    padding: 1rem;
+  }
+
+  main {
+    padding: 1.5rem 1rem;
+  }
+
+  header h1 {
+    font-size: 1.75rem;
+  }
+
+  .colors td {
+    height: 3.5rem;
+    font-size: 0.8rem;
+  }
+}
