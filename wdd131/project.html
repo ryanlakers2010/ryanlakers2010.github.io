@@ -1,30 +1,90 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>[PixelPulse]</title>
-  <link rel="stylesheet" href="[styles.css]" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>PixelPulse | Game Library</title>
+
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
 </head>
+
 <body>
+
   <header>
-    
+    <div>
+      <h1>PixelPulse</h1>
+      <p>Turn this into a your own personal library</p>
+    </div>
+    <div>Organize your games, track your progress, and most importantly, have fun!</div>
   </header>
 
   <main>
+
     <aside aria-label="Filters">
-      <!-- Add search input, status radios, genre/platform checkboxes, and reset button -->
+      <h2>Game Filters</h2>
+
+      <label for="search">Search Games</label>
+      <input type="text" id="search" placeholder="Search titles...">
+
+      <label>Game Status</label>
+
+      <div class="filter-option">
+        <input type="radio" name="status" value="all" checked> All
+      </div>
+      <div class="filter-option">
+        <input type="radio" name="status" value="Playing"> Playing
+      </div>
+      <div class="filter-option">
+        <input type="radio" name="status" value="Completed"> Completed
+      </div>
+      <div class="filter-option">
+        <input type="radio" name="status" value="Backlog"> Backlog
+      </div>
+      <div class="filter-option">
+        <input type="radio" name="status" value="Dropped"> Dropped
+      </div>
+
+      <label>Genre</label>
+      <div id="filter your genre's!"></div>
+
+      <label>Platform</label>
+      <div id="Xbox One, PS4, PS5, Nintendo Switch, etc . . ."></div>
+
+      <button class="reset-button" id="reset">Reset Filters</button>
     </aside>
 
     <section aria-label="Game Catalog">
-      <!-- Add summary stats element, sort <select>, and <div id="game-grid-container"></div> -->
+
+      <div class="catalog-header">
+        <h2>My Game Collection</h2>
+
+        <select id="sort">
+          <option value="title">Sort: Title A-Z</option>
+          <option value="rating">Highest Rated</option>
+          <option value="year">Release Year</option>
+        </select>
+      </div>
+
+      <div class="stats">
+        <div class="stat-card">
+          <strong id="total">0</strong>
+          <span>Total Games</span>
+        </div>
+
+      </div>
+
+      <div class="game-grid" id="game-grid-container"></div>
+
     </section>
   </main>
 
   <footer>
-    <!-- Add footer text and links -->
+    <p>© 2026 PixelPulse | Your Games, Your fun!.</p>
   </footer>
 
-  <!-- Link your script at the bottom with defer or after the DOM -->
 </body>
 </html>
+
