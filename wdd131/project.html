@@ -12,7 +12,21 @@
 </head>
 
 <body>
-
+ <form id="add-game-form" class="add-game-form">
+  <input type="text" id="game-title" placeholder="Game title" required>
+  <input type="text" id="game-genre" placeholder="Genre (e.g. RPG)" required>
+  <input type="text" id="game-platform" placeholder="Platform (e.g. PC)" required>
+  <select id="game-status">
+    <option value="Playing">Playing</option>
+    <option value="Completed">Completed</option>
+    <option value="Backlog">Backlog</option>
+    <option value="Dropped">Dropped</option>
+  </select>
+  <input type="number" id="game-rating" min="0" max="10" placeholder="Rating 0-10" required>
+  <input type="number" id="game-year" min="1970" max="2030" placeholder="Year" required>
+  <input type="text" id="game-icon" placeholder="Emoji (e.g. 🎮)">
+  <button type="submit">Add Game</button>
+ </form/>
   <header>
     <div>
       <h1>PixelPulse</h1>
